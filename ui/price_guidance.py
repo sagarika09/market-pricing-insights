@@ -1,7 +1,12 @@
 import streamlit as st
 from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as FutureTimeout
 from data.product_store import CATEGORIES
-from automation import ebay_pricer, vinted_pricer
+
+try:
+    from automation import ebay_pricer, vinted_pricer
+    _AUTOMATION_AVAILABLE = True
+except ImportError:
+    _AUTOMATION_AVAILABLE = False
 
 _AUTOMATION_TIMEOUT = 180  # seconds
 
@@ -88,6 +93,10 @@ def render_price_guidance(region: str):
     st.divider()
     st.subheader("🔍 Price Guidance")
     st.caption("Navigate eBay's listing flow to capture live price guidance.")
+
+    if not _AUTOMATION_AVAILABLE:
+        st.info("Price guidance automation requires a local deployment with Playwright installed (`pip install playwright && playwright install chromium`). This feature is not available on Streamlit Cloud.")
+        return
 
     _render_credentials_form(region)
 
